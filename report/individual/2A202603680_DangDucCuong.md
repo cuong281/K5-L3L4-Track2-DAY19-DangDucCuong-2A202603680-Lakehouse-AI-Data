@@ -196,7 +196,15 @@ Phần chưa đạt / hạn chế: chưa đo hiệu năng hay chất lượng tr
 - Kết quả test lấy từ lần chạy thật, ghi thẳng vào log bằng `tee`, không sửa tay: core 8 passed, edge 20 passed, stretch 2 passed; `check_frozen.py` báo `FROZEN OK: 17/17`.
 - Không sửa engine, dữ liệu, test hay cấu hình; chỉ sửa `lab/src/template.py`, báo cáo và `lab/results/`.
 - Các con số trong mục 3 được đối chiếu với output khi chạy từng hàm (M3, M4, M5 in kết quả chi tiết) và với các file trong `lab/results/`.
-- <!-- TODO (tự điền): những gì bạn đã tự làm để hiểu và kiểm tra code, ví dụ đọc lại từng hàm trong template.py, đối chiếu với lakehouse_engine.py, tự chạy lại lệnh test. -->
+- Tự đọc lại từng hàm trong `template.py` và đối chiếu với `lakehouse_engine.py` để hiểu engine làm gì ở mỗi bước:
+  - M1: `replace_rows_by_key` tạo snapshot mới, còn `read_rows(snapshot_id=...)` không đổi `current_snapshot_id`.
+  - M3: `expire_snapshots` chỉ xóa metadata, `remove_orphan_files` mới xóa file.
+  - M4: `call_count` của embedder chỉ tăng khi gặp khóa `(chunk_hash, model_id, dimension)` mới.
+- Tự chạy lại `python lab/src/template.py` và `pytest` từng milestone. Mình so output với log trong `lab/results/` để chắc rằng kết quả lặp lại được, không phụ thuộc lần chạy.
+- Thử làm sai có chủ đích để thấy test bắt lỗi rồi hoàn tác:
+  - M4: khởi tạo `result = []` thì `total_embedding_rows` không còn là 18 và mất vector 64d.
+  - M5: ghi cả 8 chunk trong một lần `append_rows` thì không còn file nào bị bỏ qua.
+- Mở trực tiếp thư mục warehouse tạm và file `run_manifest.json` để xem snapshot, data file và sidecar `dv-*.json` thật sự được tạo ra.
 
 Không dùng AI để sửa log hay tạo số liệu không chạy ra.
 
